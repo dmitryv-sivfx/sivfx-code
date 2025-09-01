@@ -1,0 +1,25 @@
+// V-Ray Texture Input Gamma = 1.8 for selected file nodes (or all if none selected)
+
+string $files[] = `ls -sl -type "file"`;
+if (!size($files)) $files = `ls -type "file"`;
+
+for ($f in $files) {
+
+    // Add the V-Ray "vray_file_gamma" attribute group if missing
+    if (!`attributeExists "vrayFileGammaEnable" $f`) {
+        eval ("vray addAttributesFromGroup \"" + $f + "\" \"vray_file_gamma\" 1;");
+    }
+
+    // Enable gamma & set value = 1.8
+    if (`attributeExists "vrayFileGammaEnable" $f`)
+        setAttr -lock off ($f + ".vrayFileGammaEnable") 1;
+
+    if (`attributeExists "vrayFileGammaValue" $f`)
+        setAttr -lock off ($f + ".vrayFileGammaValue") 1.8;
+
+    // Force Color Space to Gamma (enum index 1)
+    if (`attributeExists "vrayFileColorSpace" $f`)
+        setAttr ($f + ".vrayFileColorSpace") 1;
+}
+
+print ("Processed " + size($files) + " file node(s).\n");
